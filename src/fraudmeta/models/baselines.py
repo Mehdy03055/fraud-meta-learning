@@ -17,9 +17,25 @@ from sklearn.preprocessing import StandardScaler
 
 
 class IsolationForestClassifier:
-    """Adaptateur exposant predict_proba pour un détecteur non supervisé."""
+    """Adaptateur exposant predict_proba pour un détecteur non supervisé.
 
-    def __init__(self, **kwargs):
+    Le paramètre ``invert`` existe pour une raison documentée : sur Elliptic,
+    la convention "anomalie = fraude" est fausse. Le ROC-AUC brut tombe à
+    0,24, c'est-à-dire un signal systématiquement inversé. Les transactions
+    illicites y ressemblent davantage au flux dense du réseau que les
+    transactions licites, plus hétérogènes.
+
+    Autrement dit, la prémisse "fraude = point aberrant", sur laquelle repose
+    une part importante de la littérature en anomaly detection, ne tient pas
+    sur ce jeu de données. C'est un résultat à rapporter, pas un bug à cacher.
+
+    ``invert=True`` retourne le score pour obtenir un détecteur exploitable.
+    Les deux versions doivent apparaître dans les résultats : la brute pour
+    documenter le phénomène, l'inversée comme baseline honnête.
+    """
+
+    def __init__(self, invert: bool = False, **kwargs):
+        self.invert = invert
         self.model = IsolationForest(**kwargs)
 
     def fit(self, X, y=None):
@@ -30,6 +46,8 @@ class IsolationForestClassifier:
         scores = -self.model.score_samples(X)
         lo, hi = scores.min(), scores.max()
         norm = (scores - lo) / (hi - lo) if hi > lo else np.zeros_like(scores)
+        if self.invert:
+            norm = 1.0 - norm
         return np.column_stack([1 - norm, norm])
 
 
@@ -62,7 +80,15 @@ def _xgboost(seed: int = 0):
 
 def _isolation_forest(seed: int = 0):
     return IsolationForestClassifier(
-        n_estimators=200, contamination="auto", random_state=seed, n_jobs=-1,
+        invert=False, n_estimators=200, contamination="auto",
+        random_state=seed, n_jobs=-1,
+    )
+
+
+def _isolation_forest_inverted(seed: int = 0):
+    return IsolationForestClassifier(
+        invert=True, n_estimators=200, contamination="auto",
+        random_state=seed, n_jobs=-1,
     )
 
 
@@ -70,6 +96,7 @@ BASELINES: dict[str, Callable[[int], object]] = {
     "logistic": _logistic,
     "xgboost": _xgboost,
     "isolation_forest": _isolation_forest,
+    "isolation_forest_inverted": _isolation_forest_inverted,
 }
 
 

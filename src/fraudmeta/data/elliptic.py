@@ -30,6 +30,7 @@ def load(root: Path, keep_unknown: bool = False) -> FraudDataset:
     df = features.merge(classes, on="txId", how="left")
 
     label_map = {"1": 1, "2": 0, 1: 1, 2: 0}
+    df = df.copy()  # défragmente après le merge, évite le PerformanceWarning
     df["label"] = df["class"].map(label_map)
 
     if not keep_unknown:
