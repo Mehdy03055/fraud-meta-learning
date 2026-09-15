@@ -1,0 +1,24 @@
+# Protocole d'évaluation figé au Mois 1.
+# Toute modification invalide les comparaisons avec les expériences
+# antérieures : la documenter explicitement dans le journal de projet.
+
+evaluation:
+  split:
+    type: temporal          # jamais "random"
+    train_frac: 0.6
+    val_frac: 0.2
+  metrics:
+    primary: pr_auc
+    secondary: [f2, precision_at_100, recall_at_1pct]
+    report_roc_auc: true    # rapporté, jamais utilisé pour conclure
+  threshold:
+    calibrated_on: validation
+    objective: f2
+  seeds: [0, 1, 2, 3, 4]
+
+prequential:
+  n_batches: 20
+  strategies: [static, periodic, triggered]
+  retrain_every: 5
+  label_delay: 0            # à ajuster dès que le partenaire aura précisé
+                            # le délai réel de confirmation des labels

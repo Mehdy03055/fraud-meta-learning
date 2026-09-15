@@ -1,0 +1,15 @@
+dataset:
+  name: elliptic
+  keep_unknown: false
+
+split:
+  type: temporal_by_period
+  train_until: 29
+  val_until: 39
+  # 49 pas de temps au total. La rupture connue autour du pas 43
+  # (fermeture d'une place de marché) tombe volontairement dans le test :
+  # c'est le cas de drift que le projet doit savoir traiter.
+
+graph:
+  edge_file: elliptic_txs_edgelist.csv
+  directed: false

@@ -1,0 +1,28 @@
+# Données : jamais versionnées. Volume, licence, et surtout RGPD pour les
+# données partenaire. Un commit de données réelles est irréversible.
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Résultats
+results/*
+!results/.gitkeep
+*.ckpt
+*.pt
+*.pkl
+*.joblib
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Environnement
+.env
+.DS_Store

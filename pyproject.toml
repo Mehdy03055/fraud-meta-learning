@@ -1,0 +1,37 @@
+[project]
+name = "fraudmeta"
+version = "0.1.0"
+description = "Meta-learning explicable pour la detection d'anomalies financieres avec concept drift et modelisation par graphes"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "pandas>=2.1",
+    "scikit-learn>=1.4",
+    "scipy>=1.11",
+    "xgboost>=2.0",
+    "matplotlib>=3.8",
+    "seaborn>=0.13",
+    "pyyaml>=6.0",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+drift = ["river>=0.21"]
+graph = ["torch>=2.2", "torch-geometric>=2.5", "networkx>=3.2"]
+xai = ["shap>=0.45", "lime>=0.2"]
+dev = ["pytest>=8.0", "ruff>=0.4", "jupyter>=1.0", "ipykernel>=6.29"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
